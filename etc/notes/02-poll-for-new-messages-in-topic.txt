@@ -1,0 +1,46 @@
+// ----------------------------------------------------------------------------- test page:
+// https://ntfy.sh/very-important
+// ----------------------------------------------------------------------------- common:
+
+const cssSelectors = {
+  messages: {
+    not_encrypted: 'not-encrypted',
+    not_processed: '',
+    container:     'div.MuiCardContent-root',
+    title:         ':scope > div[role="rowheader"]',
+    message:       ':scope > p.MuiTypography-root:last-child'
+  }
+}
+
+cssSelectors.messages.not_processed = `${cssSelectors.messages.container}:not(.${cssSelectors.messages.not_encrypted})`
+
+// ----------------------------------------------------------------------------- polling:
+
+setInterval(function(){
+  const message_containers = document.querySelectorAll(cssSelectors.messages.not_processed)
+  for (const container of message_containers) {
+    const el_title   = container.querySelector(cssSelectors.messages.title)
+    const el_message = container.querySelector(cssSelectors.messages.message)
+
+    let txt_title    = el_title?.textContent
+    let txt_message  = el_message?.textContent
+
+    if (txt_title) {
+      console.log('title:', txt_title)
+
+      txt_title += '?????'
+      el_title.textContent = txt_title
+    }
+
+    if (txt_message) {
+      console.log('message:', txt_message)
+
+      txt_message += '?????'
+      el_message.textContent = txt_message
+    }
+
+    container.classList.add(cssSelectors.messages.not_encrypted)
+  }
+}, 1000)
+
+// -----------------------------------------------------------------------------

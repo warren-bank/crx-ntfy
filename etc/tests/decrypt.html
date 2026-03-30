@@ -1,0 +1,42 @@
+<!doctype html>
+<html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/fernet@0.3.3/fernetBrowser.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const secret = new fernet.Secret('cw_0x689RpI-jtRR7oE8h_eQsKImvJapLeSbXpwF4e4=')
+
+      const token = new fernet.Token({
+        secret,
+        token: 'gAAAAABSO_yhAAECAwQFBgcICQoLDA0OD1PGoFV6wgWZG6AOBfQqevwJT2qKtCZ0EjKy1_TvyxTseR_3ebIF6Ph-xa2QT_tEvg==',
+        ttl: 0
+      })
+
+      document.getElementById('decrypted').textContent = token.decode()
+    })
+  </script>
+</head>
+<body>
+  <h3>
+    Decrypting <a href="https://www.npmjs.com/package/fernet">fernet</a> demo
+  </h3>
+  <ul>
+    <li>
+      Shared secret:<br>
+      <code>cw_0x689RpI-jtRR7oE8h_eQsKImvJapLeSbXpwF4e4=</code>
+    </li>
+    <li>
+      Clear text:<br>
+      <code>Message</code>
+    </li>
+    <li>
+      Encrypted string:<br>
+      <code>gAAAAABSO_yhAAECAwQFBgcICQoLDA0OD1PGoFV6wgWZG6AOBfQqevwJT2qKtCZ0EjKy1_TvyxTseR_3ebIF6Ph-xa2QT_tEvg==</code>
+    </li>
+    <li>
+      Decrypted string:<br>
+      <code id="decrypted"></code>
+    </li>
+  </ul>
+</body>
+</html>

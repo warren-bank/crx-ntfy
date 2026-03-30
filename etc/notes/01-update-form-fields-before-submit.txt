@@ -1,0 +1,90 @@
+// ----------------------------------------------------------------------------- test page:
+// https://ntfy.sh/very-important
+// ----------------------------------------------------------------------------- common:
+
+const cancelEvent = function(event) {
+  event.stopPropagation()
+  event.stopImmediatePropagation()
+  event.preventDefault()
+}
+
+const cssSelectors = {
+  form: {
+    button_send:        'div#root > div.MuiBox-root > div.MuiPaper-root > div.MuiTextField-root + button.MuiIconButton-root',
+    text_field_message: 'div#root > div.MuiBox-root > div.MuiPaper-root > div.MuiTextField-root > div.MuiInput-root > input.MuiInput-input[type="text"]'
+  },
+  dialog: {
+    button_send:        'div.MuiDialog-root > div.MuiDialog-container > div.MuiPaper-root > div.MuiBox-root > div.MuiDialogActions-root > button.MuiButton-root:last-child',
+    text_field_title:   'div.MuiDialog-root > div.MuiDialog-container > div.MuiPaper-root > div.MuiDialogContent-root > div.MuiTextField-root:first-child > div.MuiInput-root > input.MuiInput-input[type="text"]',
+    text_field_message: 'div.MuiDialog-root > div.MuiDialog-container > div.MuiPaper-root > div.MuiDialogContent-root > div.MuiTextField-root:first-child + div.MuiTextField-root > div.MuiInput-root > textarea.MuiInput-input'
+  }
+}
+
+const _getElement = (what, key) => document.querySelector(cssSelectors[what][key])
+
+// ----------------------------------------------------------------------------- form intercept:
+
+// https://github.com/binwiederhier/ntfy/blob/v2.20.1/web/src/components/App.jsx#L129
+// https://github.com/binwiederhier/ntfy/blob/v2.20.1/web/src/components/Messaging.jsx#L124
+_getElement('form', 'button_send').addEventListener('click', function(event) {
+  const getElement = _getElement.bind(null, 'form')
+  let el, setter
+
+  el = getElement('text_field_message')
+  let textValue_message = el?.value
+
+  if (!textValue_message) {
+    cancelEvent(event)
+    return
+  }
+
+  textValue_message += '!!!!!'
+
+  setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
+  el = getElement('text_field_message')
+  setter.call(el, textValue_message)
+  // https://github.com/binwiederhier/ntfy/blob/v2.20.1/web/src/components/Messaging.jsx#L115
+  el.dispatchEvent(new Event('change', {bubbles: true}))
+}, true)
+
+// ----------------------------------------------------------------------------- dialog intercept:
+
+// https://github.com/binwiederhier/ntfy/blob/v2.20.1/web/src/components/App.jsx#L129
+// https://github.com/binwiederhier/ntfy/blob/v2.20.1/web/src/components/Messaging.jsx#L51
+// https://github.com/binwiederhier/ntfy/blob/v2.20.1/web/src/components/PublishDialog.jsx#L744
+// https://github.com/binwiederhier/ntfy/blob/v2.20.1/web/src/components/PublishDialog.jsx#L120
+document.addEventListener('click', function(event) {
+  const getElement = _getElement.bind(null, 'dialog')
+  let el, setter
+
+  el = getElement('button_send')
+  if (!el || (el !== event.target)) return
+
+  el = getElement('text_field_title')
+  let textValue_title = el?.value
+
+  el = getElement('text_field_message')
+  let textValue_message = el?.value
+
+  if (!textValue_title || !textValue_message) {
+    cancelEvent(event)
+    return
+  }
+
+  textValue_title   += '!!!!!'
+  textValue_message += '!!!!!'
+
+  setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set
+  el     = getElement('text_field_title')
+  setter.call(el, textValue_title)
+  // https://github.com/binwiederhier/ntfy/blob/v2.20.1/web/src/components/PublishDialog.jsx#L348
+  el.dispatchEvent(new Event('change', {bubbles: true}))
+
+  setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set
+  el     = getElement('text_field_message')
+  setter.call(el, textValue_message)
+  //   // https://github.com/binwiederhier/ntfy/blob/v2.20.1/web/src/components/PublishDialog.jsx#L362
+  el.dispatchEvent(new Event('change', {bubbles: true}))
+}, true)
+
+// -----------------------------------------------------------------------------
